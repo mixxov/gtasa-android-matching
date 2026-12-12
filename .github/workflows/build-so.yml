@@ -1,6 +1,7 @@
 # by mixov
-# Builds libGTASA.so for armv7 from the repository alone (orig/ carries the original's debug info and symbols, no game
-# files needed) and uploads the built library as an artifact. Mirrors the `armv7` job of ci.yml.
+# Builds libGTASA.so for both architectures from the repository alone (orig/ carries the original's
+# debug info and symbols, no game files needed) and uploads the built libraries as artifacts.
+# Mirrors the jobs of ci.yml.
 name: build-so
 
 on:
@@ -29,4 +30,25 @@ jobs:
         with:
           name: libGTASA-armv7
           path: build/libGTASA.so
+          if-no-files-found: error
+
+  arm64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v30
+
+      - name: Build and check
+        run: nix-shell nix/ci-shell.nix --run 'make -j"$(nproc)" ARCH=arm64'
+
+      - name: Upload the library
+        uses: actions/upload-artifact@v4
+        with:
+          name: libGTASA-arm64
+          path: build/arm64/libGTASA.so
           if-no-files-found: error
